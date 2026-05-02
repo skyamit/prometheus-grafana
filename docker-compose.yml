@@ -1,0 +1,39 @@
+services:
+
+  api-gateway:
+    build: ./apigateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - user-service
+      - order-service
+
+  user-service:
+    build: ./userservice
+    ports:
+      - "8081:8081"
+
+  order-service:
+    build: ./orderservice
+    ports:
+      - "8082:8082"
+    depends_on:
+      - user-service
+
+  prometheus:
+    image: prom/prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+    depends_on:
+      - api-gateway
+      - user-service
+      - order-service
+
+  grafana:
+    image: grafana/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
